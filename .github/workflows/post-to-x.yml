@@ -1,29 +1,29 @@
 name: Post to X
 
 on:
-  workflow_dispatch:  # Manual trigger, or use schedule/cron
-    # schedule:
-    #   - cron: '0 12 * * *'  # Daily at noon UTC, for example
+  workflow_dispatch:
 
 jobs:
   post:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: 'npm'
 
-      - name: Install Playwright
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Run posting script
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run X Post
         env:
           X_AUTH_TOKEN: ${{ secrets.X_AUTH_TOKEN }}
           X_CT0: ${{ secrets.X_CT0 }}
-          # Add other cookies if needed
         run: node post.js

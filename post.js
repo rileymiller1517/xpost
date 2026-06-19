@@ -1,37 +1,61 @@
-const { chromium, devices } = require('playwright');
+import { chromium, devices } from 'playwright';
 
-async function postToX() {
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({
-    ...devices['Pixel 7'], // Or iPhone 13, etc. for mobile-like
-    locale: 'en-US',
-    timezoneId: 'Asia/Karachi', // Your timezone
+async function main() {
+  const browser = await chromium.launch({ 
+    headless: true 
   });
 
-  // Inject cookies
+  const context = await browser.newContext({
+    ...devices['Pixel 7'],
+    locale: 'en-US',
+    timezoneId: 'Asia/Karachi',
+  });
+
+  // Add your X cookies
   await context.addCookies([
-    { name: 'auth_token', value: process.env.X_AUTH_TOKEN, domain: '.x.com', path: '/' },
-    { name: 'ct0', value: process.env.X_CT0, domain: '.x.com', path: '/' },
-    // Add more cookies as needed
+    {
+      name: 'auth_token',
+      value: process.env.X_AUTH_TOKEN,
+      domain: '.x.com',
+      path: '/'
+    },
+    {
+      name: 'ct0',
+      value: process.env.X_CT0,
+      domain: '.x.com',
+      path: '/'
+    }
   ]);
 
   const page = await context.newPage();
 
-  await page.goto('https://x.com/compose/tweet'); // Or home and click compose
+  try {
+    console.log('Opening X...');
+    await page.goto('https://x.com/home', { waitUntil: 'networkidle' });
 
-  // Wait for composer
-  await page.waitForSelector('[data-testid="tweetTextarea_0"]');
+    // Click compose button
+    await page.click('[data-testid="SideNav_NewTweet_Button"]', { timeout: 10000 });
 
-  await page.fill('[data-testid="tweetTextarea_0"]', 'Wataa\nhttps://pex.teentoday.cfd/xMFB7q');
+    // Wait for tweet composer
+    await page.waitForSelector('[data-testid="tweetTextarea_0"]', { timeout: 15000 });
 
-  // Optional: Wait for link preview to load (social card)
-  await page.waitForTimeout(3000); // Or better selector wait
+    const postText = `Wataa\nhttps://pex.teentoday.cfd/xMFB7q`;
+    await page.fill('[data-testid="tweetTextarea_0"]', postText);
 
-  // Click Post
-  await page.click('[data-testid="tweetButton"]');
+    // Wait for link preview (social card) to load
+    await page.waitForTimeout(5000);
 
-  console.log('Posted!');
-  await browser.close();
+    // Click Post button
+    await page.click('[data-testid="tweetButton"]');
+
+    console.log('✅ Post successfully sent!');
+  } catch (error) {
+    console.error('❌ Failed:', error.message);
+    await page.screenshot({ path: 'error.png' }).catch(() => {});
+    throw error;
+  } finally {
+    await browser.close();
+  }
 }
 
-postToX().catch(console.error);
+main().catch(console.error);

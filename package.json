@@ -1,0 +1,13 @@
+{
+  "name": "xpost",
+  "version": "1.0.0",
+  "description": "Post to X using Playwright",
+  "main": "post.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}
